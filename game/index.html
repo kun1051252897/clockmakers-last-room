@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Clockmaker's Last Room — an escape-room puzzle</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">◷</span>
+      <div>
+        <h1>The Clockmaker's Last Room</h1>
+        <p>Midnight. One workshop. Three locks between you and the dawn.</p>
+      </div>
+    </div>
+    <div class="hud" role="status" aria-label="Timer and score">
+      <div class="hud-cell"><span class="hud-label">Time</span><strong id="timer">00:00</strong></div>
+      <div class="hud-cell"><span class="hud-label">Score</span><strong id="score">1000</strong></div>
+      <div class="hud-cell"><span class="hud-label">Hints</span><strong id="hintCount">0</strong></div>
+      <button id="helpBtn" class="ghost-btn" type="button">? Help</button>
+      <button id="hintBtn" class="ghost-btn gold" type="button">💡 Hint</button>
+    </div>
+  </header>
+
+  <main id="layout">
+    <section id="stage" aria-label="The clockmaker's workshop">
+      <div id="roomArt"></div>
+      <div id="hotspots"></div>
+      <div id="toast" aria-live="polite"></div>
+      <div id="overlay" hidden></div>
+    </section>
+
+    <aside id="sidebar">
+      <section class="panel" id="lockPanel">
+        <h2>🚪 The oak door — three locks</h2>
+        <ul id="lockList"></ul>
+      </section>
+      <section class="panel" id="bagPanel">
+        <h2>🎒 Inventory <span class="panel-note">click an item, then use it</span></h2>
+        <div id="inventory"></div>
+        <p id="selectedLine">Nothing selected.</p>
+      </section>
+      <section class="panel" id="notePanel">
+        <h2>📓 Notebook — clues in plain sight</h2>
+        <ul id="notebook"></ul>
+      </section>
+      <p id="message" aria-live="polite">The door clicks shut behind you. Somewhere, a clock that should tick… doesn't.</p>
+    </aside>
+  </main>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
