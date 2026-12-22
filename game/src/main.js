@@ -5,7 +5,7 @@
 import { state, resetState, has, give, take, score, formatTime, locksOpen, ITEMS } from './state.js';
 import { NOTES, SAFE_CODE, DIAL_TARGET, RING_ANSWER, currentHint } from './clues.js';
 import { renderRoom } from './room-scene.js';
-import { renderLocks, renderInventory, renderNotebook, addNote } from './inventory.js';
+import { renderLocks, renderInventory, renderNotebook, renderObjective, addNote } from './inventory.js';
 import { keypadPanel, dialPanel, doorPanel, readingPanel, pressKey } from './puzzles.js';
 import { shotMode, applyShot } from './shots.js';
 import { sfx } from './audio.js';
@@ -16,6 +16,7 @@ const els = {
   message: $('message'), toast: $('toast'), timer: $('timer'),
   score: $('score'), hintCount: $('hintCount'), locks: $('lockList'),
   inventory: $('inventory'), selected: $('selectedLine'), notebook: $('notebook'),
+  objective: $('objective'), progressFill: $('progressFill'), progressLine: $('progressLine'),
 };
 
 let openPanel = null; // 'keypad' | 'dial' | 'door' | 'reading' | 'start' | 'help' | 'win'
@@ -35,6 +36,7 @@ function refresh() {
   renderLocks(els.locks);
   renderInventory(els.inventory, els.selected, selectItem);
   renderNotebook(els.notebook);
+  renderObjective(els.objective, els.progressFill, els.progressLine);
   els.timer.textContent = formatTime(state.seconds);
   els.score.textContent = String(score());
   els.hintCount.textContent = String(state.hintsUsed);
@@ -44,7 +46,7 @@ function refresh() {
 function selectItem(id) {
   state.selected = state.selected === id ? null : id;
   sfx.click();
-  if (state.selected) say(`${ITEMS[id].icon} ${ITEMS[id].name} — ${ITEMS[id].blurb}`);
+  if (state.selected) say(`${ITEMS[id].name} — ${ITEMS[id].blurb}`);
   refresh();
 }
 
@@ -87,7 +89,7 @@ function onSafeCode(code, root) {
     addNote(NOTES.safe);
     sfx.unlock();
     closePanel();
-    toast('🔓 Safe open — winding key + brass gear!');
+    toast('✦ Safe open — winding key + brass gear!');
     say('1147. The safe sighs open: a butterfly winding key and a nine-toothed brass gear in velvet.');
   } else {
     sfx.denied();
@@ -109,7 +111,7 @@ function openDial() {
   if (!state.flags.clockWound && has('windingKey')) {
     state.flags.clockWound = true;
     sfx.creak();
-    toast('🕰️ Wound! The pendulum swings again.');
+    toast('✦ Wound! The pendulum swings again.');
     say('The winding key turns with a ratchet sigh. Now set the hands — the ledger named the hour.');
   }
   showPanel('dial', dialPanel(onDial, closePanel));
@@ -128,7 +130,7 @@ function onDial(action) {
     addNote(NOTES.compartment);
     sfx.chime();
     closePanel();
-    toast('🔔 Six-oh-five! A drawer springs open — iron key!');
+    toast('✦ Six-oh-five! A drawer springs open — iron key!');
     say('The chime rolls through the workshop and a drawer in the clock\u2019s base springs open: a cold iron key.');
   } else {
     sfx.denied();
@@ -147,7 +149,7 @@ const doorActions = {
     state.locks.iron = true;
     take('ironKey');
     sfx.unlock();
-    toast('🔓 Lock I open!');
+    toast('✦ Lock I open!');
     say('The iron key turns with a deep clunk. One lock down, two to go.');
     showPanel('door', doorPanel(doorActions, closePanel));
     refresh();
@@ -157,7 +159,7 @@ const doorActions = {
     if (state.rings.join() === RING_ANSWER.join()) {
       state.locks.rings = true;
       sfx.unlock();
-      toast('🔓 Lock II open — ☾ ⚙ ★!');
+      toast('✦ Lock II open — ☾ ⚙ ★!');
       say('Moon, gear, star. The rings align and the second bolt slides back.');
       maybeEscape();
     }
@@ -173,7 +175,7 @@ const doorActions = {
     state.locks.gear = true;
     take('brassGear');
     sfx.unlock();
-    toast('🔓 Lock III open!');
+    toast('✦ Lock III open!');
     say('The brass gear meshes tooth for tooth. The last bolt draws back with a clockwork purr.');
     showPanel('door', doorPanel(doorActions, closePanel));
     refresh();
@@ -198,8 +200,8 @@ function win() {
   const stars = score() >= 850 ? '★★★' : score() >= 600 ? '★★☆' : '★☆☆';
   openPanel = 'win';
   els.overlay.hidden = false;
-  els.overlay.innerHTML = `<div class="card" role="dialog" aria-label="You escaped">
-    <span class="dawn">🌅</span>
+  els.overlay.innerHTML = `<div class="card win-card" role="dialog" aria-label="You escaped">
+    <div class="dawn-art"><div class="sun"></div><div class="hills"></div></div>
     <h2>You escaped the last room!</h2>
     <div class="stars">${stars}</div>
     <p>The oak door swings wide. Behind you, every clock in the workshop
@@ -222,15 +224,15 @@ function win() {
 /* ---------------- room hotspots ---------------- */
 
 const HOTSPOTS = [
-  { id: 'window', label: '🌙 Window — moonlit rooftops', x: 3, y: 6, w: 21, h: 46 },
-  { id: 'clocks', label: '🕰️ Wall clocks — all stopped', x: 27, y: 2, w: 27, h: 17 },
-  { id: 'painting', label: '🖼️ Painting — ☾ ⚙ ★', x: 26, y: 26, w: 22, h: 24 },
-  { id: 'toolbox', label: '🧰 Toolbox', x: 40, y: 55, w: 11, h: 9 },
-  { id: 'fern', label: '🌿 Fern — something glints', x: 9, y: 56, w: 13, h: 34 },
-  { id: 'cabinet', label: '🗄️ Cabinet', x: 26, y: 66, w: 17, h: 12 },
-  { id: 'safe', label: '🔐 Safe — keypad', x: 45, y: 66, w: 14, h: 16 },
-  { id: 'grandfather', label: '🕰️ Grandfather clock', x: 63, y: 10, w: 12, h: 70 },
-  { id: 'door', label: '🚪 Oak door — three locks', x: 79, y: 8, w: 20, h: 76 },
+  { id: 'window', label: 'Window — moonlit rooftops', x: 3, y: 6, w: 21, h: 46 },
+  { id: 'clocks', label: 'Wall clocks — all stopped', x: 27, y: 2, w: 27, h: 17 },
+  { id: 'painting', label: 'Painting — ☾ ⚙ ★', x: 26, y: 26, w: 22, h: 24 },
+  { id: 'toolbox', label: 'Toolbox', x: 40, y: 55, w: 11, h: 9 },
+  { id: 'fern', label: 'Fern — something glints', x: 9, y: 56, w: 13, h: 34 },
+  { id: 'cabinet', label: 'Cabinet', x: 26, y: 66, w: 17, h: 12 },
+  { id: 'safe', label: 'Safe — keypad', x: 45, y: 66, w: 14, h: 16 },
+  { id: 'grandfather', label: 'Grandfather clock', x: 63, y: 10, w: 12, h: 70 },
+  { id: 'door', label: 'Oak door — three locks', x: 79, y: 8, w: 20, h: 76 },
 ];
 
 function buildHotspots() {
@@ -270,7 +272,7 @@ function onHotspot(id) {
     case 'painting':
       state.flags.paintingSeen = true;
       addNote(NOTES.painting);
-      showPanel('reading', readingPanel('🖼️', '“As painted, so turned”',
+      showPanel('reading', readingPanel('☾⚙★', '“As painted, so turned”',
         `<p style="font-size:44px;letter-spacing:18px;text-indent:18px">☾ ⚙ ★</p>
          <p>A moon, a gear and a star over painted rooftops. Someone loved
             this order enough to frame it — and to engrave the same three
@@ -283,7 +285,7 @@ function onHotspot(id) {
         give('spoon');
         addNote(NOTES.spoon);
         sfx.pickup();
-        toast('🥄 Got the tea spoon!');
+        toast('✦ Got the tea spoon!');
         say('Inside the toolbox: one bent silver tea spoon, tagged “for the fern”.');
       } else say('The toolbox holds only screws and good intentions now.');
       break;
@@ -294,7 +296,7 @@ function onHotspot(id) {
         give('brassKey');
         addNote(NOTES.fern);
         sfx.pickup();
-        toast('🗝️ Buried brass key!');
+        toast('✦ Buried brass key!');
         say('The spoon turns the soil and strikes brass: a small key, buried like a seed.');
       } else {
         say(has('spoon')
@@ -308,7 +310,7 @@ function onHotspot(id) {
         state.flags.cabinetOpen = true;
         give('ledger');
         sfx.unlock();
-        toast('📖 The clockmaker\u2019s ledger!');
+        toast('✦ The clockmaker\u2019s ledger!');
         readLedger();
       } else {
         say(has('brassKey')
@@ -338,7 +340,7 @@ function readLedger() {
   state.flags.ledgerRead = true;
   addNote(NOTES.ledgerSafe);
   addNote(NOTES.ledgerClock);
-  showPanel('reading', readingPanel('📖', 'The ledger — last page',
+  showPanel('reading', readingPanel('✎', 'The ledger — last page',
     `<p style="font-style:italic">“Safe keeps the hour we stopped. Four figures, no colon.”</p>
      <p style="font-style:italic">“If the door ever traps a friend: wind grandfather
         back to when the shop first opened — <b>6:05</b> — and mind the painting.”</p>
@@ -352,7 +354,7 @@ function showStart() {
   openPanel = 'start';
   els.overlay.hidden = false;
   els.overlay.innerHTML = `<div class="card" role="dialog" aria-label="Start">
-    <span class="big-ico">🕰️</span>
+    <span class="big-ico">◷</span>
     <h2>The Clockmaker's Last Room</h2>
     <p>Midnight. The workshop door clicks shut behind you, and every clock
        on the wall has stopped at <b>11:47</b>.</p>
@@ -360,13 +362,13 @@ function showStart() {
        the oak door's <b>three locks</b> — iron, symbols, and clockwork —
        before the score ticks away.</p>
     <ul>
-      <li>🖱️ Click glowing points to search; click an item, then where to use it.</li>
-      <li>📓 Every clue you find is written into the notebook.</li>
-      <li>💡 Hints get more specific — and cost 60 points each.</li>
-      <li>⌨️ Esc closes panels · H asks for a hint · digits work on the keypad.</li>
+      <li>Click glowing points to search; click an item, then where to use it.</li>
+      <li>Every clue you find is written into the notebook.</li>
+      <li>Hints get more specific — and cost 60 points each.</li>
+      <li>Esc closes panels · H asks for a hint · digits work on the keypad.</li>
     </ul>
     <div class="btn-row">
-      <button type="button" class="big-btn" id="startBtn">🔓 Begin the escape</button>
+      <button type="button" class="big-btn" id="startBtn">Begin the escape</button>
     </div>
   </div>`;
   $('startBtn').addEventListener('click', () => {
@@ -382,7 +384,7 @@ function showHelp() {
   openPanel = 'help';
   els.overlay.hidden = false;
   els.overlay.innerHTML = `<div class="card" role="dialog" aria-label="Help">
-    <span class="big-ico">🗝️</span>
+    <span class="big-ico">⚿</span>
     <h3>How to escape</h3>
     <ul>
       <li>Click the pulsing points in the room to search and inspect.</li>
@@ -406,7 +408,7 @@ function askHint() {
   state.hintTier += 1;
   state.hintsUsed += 1;
   sfx.click();
-  toast('💡 ' + tiers[tier]);
+  toast('✦ ' + tiers[tier]);
   say('Hint: ' + tiers[tier]);
   refresh();
 }

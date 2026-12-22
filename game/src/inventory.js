@@ -1,16 +1,26 @@
-// inventory.js — renders the bag, the three-lock checklist and the notebook.
-import { ITEMS, state } from './state.js';
+// inventory.js — renders the bag, the three-lock checklist, the notebook,
+// and the objective + escape-progress readout.
+import { ITEMS, state, objective, progress, locksOpen } from './state.js';
 
 const LOCK_ROWS = [
-  ['iron', '🔒', 'Lock I — iron key'],
-  ['rings', '☾⚙★', 'Lock II — symbol rings'],
-  ['gear', '⚙️', 'Lock III — gear bolt'],
+  ['iron', '⚿', 'I · Iron key'],
+  ['rings', '☾⚙★', 'II · Symbol rings'],
+  ['gear', '⚙', 'III · Gear bolt'],
 ];
+
+export function renderObjective(objectiveEl, fillEl, lineEl) {
+  objectiveEl.innerHTML = objective();
+  const pct = progress();
+  fillEl.style.width = pct + '%';
+  lineEl.textContent = state.won
+    ? 'Escape complete — dawn reached.'
+    : `Escape progress ${pct}% · locks open ${locksOpen()}/3`;
+}
 
 export function renderLocks(el) {
   el.innerHTML = LOCK_ROWS.map(([id, icon, label]) => {
     const open = state.locks[id];
-    return `<li class="${open ? 'open' : ''}"><span class="lock-ico">${open ? '🔓' : icon}</span>
+    return `<li class="${open ? 'open' : ''}"><span class="lock-ico">${open ? '✓' : icon}</span>
       <span>${label}</span><span class="lock-state">${open ? 'open' : 'locked'}</span></li>`;
   }).join('');
 }
@@ -32,7 +42,7 @@ export function renderInventory(el, selectedLine, onSelect) {
     btn.addEventListener('click', () => onSelect(btn.dataset.item));
   });
   selectedLine.textContent = state.selected
-    ? `Selected: ${ITEMS[state.selected].icon} ${ITEMS[state.selected].name} — now click where to use it.`
+    ? `Selected: ${ITEMS[state.selected].name} — now click where to use it.`
     : 'Nothing selected. Click an item, then click the room.';
 }
 

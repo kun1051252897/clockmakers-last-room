@@ -21,7 +21,7 @@
       <div class="hud-cell"><span class="hud-label">Score</span><strong id="score">1000</strong></div>
       <div class="hud-cell"><span class="hud-label">Hints</span><strong id="hintCount">0</strong></div>
       <button id="helpBtn" class="ghost-btn" type="button">? Help</button>
-      <button id="hintBtn" class="ghost-btn gold" type="button">💡 Hint</button>
+      <button id="hintBtn" class="ghost-btn gold" type="button">✦ Hint</button>
     </div>
   </header>
 
@@ -34,17 +34,23 @@
     </section>
 
     <aside id="sidebar">
+      <section class="panel" id="objectivePanel">
+        <h2>✦ Objective</h2>
+        <p id="objective">Search the workshop. Every clue is hiding in plain sight.</p>
+        <div class="progress-track"><div id="progressFill"></div></div>
+        <p id="progressLine">Escape progress 0%</p>
+      </section>
       <section class="panel" id="lockPanel">
-        <h2>🚪 The oak door — three locks</h2>
+        <h2>The oak door — three locks</h2>
         <ul id="lockList"></ul>
       </section>
       <section class="panel" id="bagPanel">
-        <h2>🎒 Inventory <span class="panel-note">click an item, then use it</span></h2>
+        <h2>Inventory <span class="panel-note">click an item, then use it</span></h2>
         <div id="inventory"></div>
         <p id="selectedLine">Nothing selected.</p>
       </section>
       <section class="panel" id="notePanel">
-        <h2>📓 Notebook — clues in plain sight</h2>
+        <h2>Notebook — clues in plain sight</h2>
         <ul id="notebook"></ul>
       </section>
       <p id="message" aria-live="polite">The door clicks shut behind you. Somewhere, a clock that should tick… doesn't.</p>
