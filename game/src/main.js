@@ -16,13 +16,50 @@ const els = {
   message: $('message'), toast: $('toast'), timer: $('timer'),
   score: $('score'), hintCount: $('hintCount'), locks: $('lockList'),
   inventory: $('inventory'), selected: $('selectedLine'), notebook: $('notebook'),
-  objective: $('objective'), progressFill: $('progressFill'), progressLine: $('progressLine'),
+  objective: $('objective'), progressFill: $('progressFill'), progressLine: $('progressLine'), fx: $('fx'),
 };
 
 let openPanel = null; // 'keypad' | 'dial' | 'door' | 'reading' | 'start' | 'help' | 'win'
 let toastTimer = 0;
 
-function say(text) { els.message.textContent = text; }
+function say(text) {
+  els.message.textContent = text;
+  els.message.classList.remove('msg-fresh');
+  void els.message.offsetWidth;
+  els.message.classList.add('msg-fresh');
+}
+
+/** Golden particle burst at a point in the room (percent coordinates). */
+function burst(xPct, yPct, count = 26) {
+  if (!els.fx || document.body.classList.contains('shot')) return;
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('span');
+    el.className = 'particle' + (i % 3 === 0 ? ' round' : '');
+    const angle = (i / count) * Math.PI * 2 + Math.random() * 0.5;
+    const dist = 46 + Math.random() * 96;
+    el.style.left = xPct + '%';
+    el.style.top = yPct + '%';
+    el.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+    el.style.setProperty('--dy', Math.sin(angle) * dist - 34 + 'px');
+    el.style.setProperty('--rot', (Math.random() * 320 - 160) + 'deg');
+    el.style.animationDelay = (Math.random() * 0.12) + 's';
+    els.fx.appendChild(el);
+    setTimeout(() => el.remove(), 1400);
+  }
+}
+
+/* The grandfather clock ticks once wound — soft, alternating, alive. */
+let tickTimer = 0;
+let tickHigh = false;
+function syncTicking() {
+  const shouldTick = state.flags.clockWound && !state.won && state.started;
+  if (shouldTick && !tickTimer) {
+    tickTimer = setInterval(() => { tickHigh = !tickHigh; sfx.tick(tickHigh); }, 1000);
+  } else if (!shouldTick && tickTimer) {
+    clearInterval(tickTimer);
+    tickTimer = 0;
+  }
+}
 
 function toast(text) {
   els.toast.textContent = text;
@@ -41,6 +78,7 @@ function refresh() {
   els.score.textContent = String(score());
   els.hintCount.textContent = String(state.hintsUsed);
   markDoneHotspots();
+  syncTicking();
 }
 
 function selectItem(id) {
@@ -87,8 +125,9 @@ function onSafeCode(code, root) {
     give('windingKey');
     give('brassGear');
     addNote(NOTES.safe);
-    sfx.unlock();
+    sfx.unlock(); sfx.bolt();
     closePanel();
+    burst(52, 72, 34);
     toast('✦ Safe open — winding key + brass gear!');
     say('1147. The safe sighs open: a butterfly winding key and a nine-toothed brass gear in velvet.');
   } else {
@@ -130,6 +169,7 @@ function onDial(action) {
     addNote(NOTES.compartment);
     sfx.chime();
     closePanel();
+    burst(69, 42, 36);
     toast('✦ Six-oh-five! A drawer springs open — iron key!');
     say('The chime rolls through the workshop and a drawer in the clock\u2019s base springs open: a cold iron key.');
   } else {
@@ -148,7 +188,7 @@ const doorActions = {
     }
     state.locks.iron = true;
     take('ironKey');
-    sfx.unlock();
+    sfx.unlock(); sfx.bolt(); burst(88, 34, 30);
     toast('✦ Lock I open!');
     say('The iron key turns with a deep clunk. One lock down, two to go.');
     showPanel('door', doorPanel(doorActions, closePanel));
@@ -158,7 +198,7 @@ const doorActions = {
   rings() {
     if (state.rings.join() === RING_ANSWER.join()) {
       state.locks.rings = true;
-      sfx.unlock();
+      sfx.unlock(); sfx.bolt(); burst(88, 58, 30);
       toast('✦ Lock II open — ☾ ⚙ ★!');
       say('Moon, gear, star. The rings align and the second bolt slides back.');
       maybeEscape();
@@ -174,7 +214,7 @@ const doorActions = {
     }
     state.locks.gear = true;
     take('brassGear');
-    sfx.unlock();
+    sfx.unlock(); sfx.bolt(); burst(88, 80, 30);
     toast('✦ Lock III open!');
     say('The brass gear meshes tooth for tooth. The last bolt draws back with a clockwork purr.');
     showPanel('door', doorPanel(doorActions, closePanel));
@@ -197,11 +237,12 @@ function maybeEscape() {
 function win() {
   state.won = true;
   sfx.win();
+  burst(50, 38, 60); setTimeout(() => burst(30, 30, 36), 320); setTimeout(() => burst(70, 30, 36), 620);
   const stars = score() >= 850 ? '★★★' : score() >= 600 ? '★★☆' : '★☆☆';
   openPanel = 'win';
   els.overlay.hidden = false;
   els.overlay.innerHTML = `<div class="card win-card" role="dialog" aria-label="You escaped">
-    <div class="dawn-art"><div class="sun"></div><div class="hills"></div></div>
+    <div class="dawn-art"><div class="rays"></div><div class="sun"></div><span class="bird" style="top:16px">⌒⌒</span><span class="bird" style="top:34px;animation-delay:2.4s;font-size:13px">⌒⌒</span><div class="hills"></div></div>
     <h2>You escaped the last room!</h2>
     <div class="stars">${stars}</div>
     <p>The oak door swings wide. Behind you, every clock in the workshop
@@ -284,7 +325,7 @@ function onHotspot(id) {
         state.flags.toolboxOpen = true;
         give('spoon');
         addNote(NOTES.spoon);
-        sfx.pickup();
+        sfx.pickup(); burst(45, 59, 20);
         toast('✦ Got the tea spoon!');
         say('Inside the toolbox: one bent silver tea spoon, tagged “for the fern”.');
       } else say('The toolbox holds only screws and good intentions now.');
@@ -295,7 +336,7 @@ function onHotspot(id) {
         state.flags.dugFern = true;
         give('brassKey');
         addNote(NOTES.fern);
-        sfx.pickup();
+        sfx.dig(); sfx.pickup(); burst(16, 76, 24);
         toast('✦ Buried brass key!');
         say('The spoon turns the soil and strikes brass: a small key, buried like a seed.');
       } else {
@@ -309,7 +350,7 @@ function onHotspot(id) {
       if (sel === 'brassKey') {
         state.flags.cabinetOpen = true;
         give('ledger');
-        sfx.unlock();
+        sfx.unlock(); burst(34, 72, 22);
         toast('✦ The clockmaker\u2019s ledger!');
         readLedger();
       } else {
@@ -337,6 +378,7 @@ function onHotspot(id) {
 }
 
 function readLedger() {
+  sfx.page();
   state.flags.ledgerRead = true;
   addNote(NOTES.ledgerSafe);
   addNote(NOTES.ledgerClock);

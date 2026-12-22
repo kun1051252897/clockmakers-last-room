@@ -205,3 +205,114 @@ body.shot .hotspot .tag { opacity: 0; } /* cover shot: the room speaks for itsel
 .score-grid span { display: block; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
 .score-grid strong { font-size: 27px; color: var(--brass-hi); }
 .stars { font-size: 36px; letter-spacing: 10px; color: var(--brass-hi); text-shadow: 0 0 20px rgba(255,190,80,.8); }
+
+/* ---------- V3: living light, motion, feedback ---------- */
+#roomArt svg .twinkle { animation: twinkle 3.2s ease-in-out infinite; }
+@keyframes twinkle { 0%,100% { opacity: .25; } 50% { opacity: 1; } }
+#roomArt svg .cloud-drift { animation: cloudDrift 26s ease-in-out infinite alternate; }
+#roomArt svg .cloud-drift.slow { animation-duration: 38s; }
+@keyframes cloudDrift { from { transform: translateX(-16px); } to { transform: translateX(22px); } }
+#roomArt svg .shooting-star { opacity: 0; animation: shoot 9s linear infinite; }
+@keyframes shoot { 0%,86% { opacity: 0; transform: translate(0,0); } 89% { opacity: .95; } 94%,100% { opacity: 0; transform: translate(52px,-24px); } }
+#roomArt svg .win-flicker { animation: winFlicker 4.6s steps(1) infinite; }
+@keyframes winFlicker { 0%,88%,94%,100% { opacity: .92; } 90%,92% { opacity: .25; } }
+#roomArt svg .cat-tail { animation: tailSway 3.8s ease-in-out infinite; transform-box: view-box; }
+@keyframes tailSway { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-9deg); } }
+#roomArt svg .cat-eyes { animation: blink 5.4s steps(1) infinite; transform-box: view-box; }
+@keyframes blink { 0%,92%,100% { transform: scaleY(1); } 95% { transform: scaleY(.12); } }
+#roomArt svg .flame { animation: flameDance .42s ease-in-out infinite alternate; transform-box: view-box; }
+@keyframes flameDance { from { transform: scale(1,1) skewX(-2.4deg); } to { transform: scale(1.12,1.22) skewX(3deg); } }
+#roomArt svg .candle-flicker { animation: candleGlow 1.15s ease-in-out infinite alternate; }
+@keyframes candleGlow { from { opacity: .72; } to { opacity: 1; } }
+#roomArt svg .lamp-flicker { animation: lampGlow 2.9s ease-in-out infinite alternate; }
+@keyframes lampGlow { from { opacity: .86; } to { opacity: 1; } }
+#roomArt svg .glow-pulse { animation: glowPulse 2.2s ease-in-out infinite alternate; }
+#roomArt svg .glow-pulse.slow { animation-duration: 3.6s; }
+@keyframes glowPulse { from { opacity: .55; } to { opacity: 1; } }
+#roomArt svg .sparkle { animation: sparklePop 1.9s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+#roomArt svg .sparkle.d2 { animation-delay: .8s; }
+@keyframes sparklePop { 0%,100% { transform: scale(.55) rotate(0deg); opacity: .35; } 50% { transform: scale(1.25) rotate(24deg); opacity: 1; } }
+#roomArt svg .symbol-glow { animation: symbolGlow 2.8s ease-in-out infinite alternate; }
+#roomArt svg .symbol-glow.d2 { animation-delay: .7s; } #roomArt svg .symbol-glow.d3 { animation-delay: 1.4s; }
+@keyframes symbolGlow { from { opacity: .62; } to { opacity: 1; } }
+#roomArt svg .spin-slow { animation: spinSlow 46s linear infinite; transform-box: view-box; }
+#roomArt svg .spin-rev { animation: spinRev 58s linear infinite; transform-box: view-box; }
+@keyframes spinSlow { to { transform: rotate(360deg); } }
+@keyframes spinRev { to { transform: rotate(-360deg); } }
+#roomArt svg .pendulum { animation: pendulumSwing 2s ease-in-out infinite alternate; transform-box: view-box; }
+@keyframes pendulumSwing { from { transform: rotate(-8.5deg); } to { transform: rotate(8.5deg); } }
+#roomArt svg .wheel-turn { animation: wheelTurn 1.4s ease-out 1; transform-box: view-box; }
+@keyframes wheelTurn { from { transform: rotate(0deg); } to { transform: rotate(270deg); } }
+#roomArt svg .safe-display { animation: safeBlink 1.7s steps(1) infinite; }
+@keyframes safeBlink { 0%,82%,100% { opacity: 1; } 88% { opacity: .35; } }
+#roomArt svg .mote { animation: moteDrift 9s ease-in-out infinite alternate; }
+@keyframes moteDrift { from { transform: translate(0,0); } to { transform: translate(13px,-24px); } }
+#roomArt svg .shaft-shimmer { animation: shaftShimmer 6.5s ease-in-out infinite alternate; }
+@keyframes shaftShimmer { from { opacity: .68; } to { opacity: 1; } }
+#roomArt svg .chandelier-sway { animation: chandSway 7.5s ease-in-out infinite alternate; transform-box: view-box; }
+@keyframes chandSway { from { transform: rotate(-1.15deg); } to { transform: rotate(1.15deg); } }
+#roomArt svg .watch-sway { animation: chandSway 4.4s ease-in-out infinite alternate; transform-box: view-box; }
+#roomArt svg .fern-sway { animation: fernSway 6.8s ease-in-out infinite alternate; transform-box: view-box; }
+@keyframes fernSway { from { transform: rotate(-.7deg); } to { transform: rotate(.7deg); } }
+#roomArt svg .steam { opacity: 0; animation: steamRise 3.4s ease-in-out infinite; }
+#roomArt svg .steam.d2 { animation-delay: 1.6s; }
+@keyframes steamRise { 0% { opacity: 0; transform: translateY(4px); } 38% { opacity: .75; } 100% { opacity: 0; transform: translateY(-7px); } }
+#roomArt svg .light-leak { animation: candleGlow 1.8s ease-in-out infinite alternate; }
+#roomArt svg .dawn-rays { animation: raysBreathe 3.4s ease-in-out infinite alternate; }
+@keyframes raysBreathe { from { opacity: .62; } to { opacity: 1; } }
+
+/* UI feedback motion */
+.card { animation: cardIn .38s cubic-bezier(.2,1.25,.4,1); }
+@keyframes cardIn { from { opacity: 0; transform: translateY(20px) scale(.965); } to { opacity: 1; transform: none; } }
+.lock-box.open { animation: lockPop .55s cubic-bezier(.2,1.6,.4,1); }
+@keyframes lockPop { 0% { transform: scale(.94); } 55% { transform: scale(1.045); } 100% { transform: scale(1); } }
+.ring-btn:active { transform: rotate(24deg) scale(.94); }
+.ring-btn { transition: transform .16s, box-shadow .16s, border-color .16s; }
+.keypad-display { animation: keypadGlow 2.4s ease-in-out infinite alternate; }
+@keyframes keypadGlow { from { text-shadow: 0 0 9px rgba(143,240,216,.55); } to { text-shadow: 0 0 22px rgba(143,240,216,1); } }
+button.slot { animation: slotIn .4s cubic-bezier(.2,1.5,.4,1); }
+@keyframes slotIn { from { opacity: 0; transform: translateY(7px) scale(.9); } to { opacity: 1; transform: none; } }
+#notebook li { animation: noteIn .42s ease-out; }
+@keyframes noteIn { from { opacity: 0; transform: translateY(8px) rotate(-2deg); } to { opacity: 1; } }
+#message.msg-fresh { animation: msgIn .45s ease-out; }
+@keyframes msgIn { from { opacity: .25; transform: translateX(5px); } to { opacity: 1; transform: none; } }
+#progressFill { position: relative; }
+#progressFill::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255,248,230,.75) 50%, transparent 70%);
+  background-size: 220% 100%; animation: progressShine 2.6s linear infinite; }
+@keyframes progressShine { from { background-position: 130% 0; } to { background-position: -90% 0; } }
+.hotspot .dot::after { content: ""; position: absolute; inset: -3px; border-radius: 50%;
+  border: 2px solid rgba(255,217,122,.75); animation: dotRipple 2.4s ease-out infinite; }
+.hotspot.done .dot::after { display: none; }
+@keyframes dotRipple { 0% { transform: scale(.55); opacity: .95; } 75%,100% { transform: scale(2.15); opacity: 0; } }
+.brand-mark { display: inline-block; animation: brandTick 4s ease-in-out infinite alternate; }
+@keyframes brandTick { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+#toast.show { animation: toastPop .4s cubic-bezier(.2,1.5,.4,1); }
+@keyframes toastPop { 0% { transform: translate(-50%,-14px) scale(.92); } 100% { transform: translate(-50%,0) scale(1); } }
+
+/* particle bursts over the room */
+#fx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 15; }
+#fx .particle { position: absolute; width: 8px; height: 8px; margin: -4px; border-radius: 2px;
+  background: radial-gradient(circle, #fff8e6, #ffd97a 60%, rgba(255,190,80,0));
+  animation: particleFly 1.05s cubic-bezier(.15,.8,.35,1) forwards; }
+#fx .particle.round { border-radius: 50%; }
+@keyframes particleFly {
+  0% { opacity: 1; transform: translate(0,0) scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.35) rotate(var(--rot)); } }
+
+/* win: rising sun, rays, birds */
+.win-card .dawn-art .sun { animation: sunRise 2.6s ease-out both; }
+@keyframes sunRise { from { transform: translateY(52px); opacity: .35; } to { transform: translateY(0); opacity: 1; } }
+.win-card .rays { position: absolute; left: 50%; bottom: -38px; width: 340px; height: 340px; margin-left: -170px;
+  border-radius: 50%; opacity: .34; animation: raysSpin 46s linear infinite;
+  background: repeating-conic-gradient(from 0deg, rgba(255,217,122,.5) 0 7deg, transparent 7deg 21deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 0 24%, #000 46%, transparent 72%);
+  mask-image: radial-gradient(circle, transparent 0 24%, #000 46%, transparent 72%); }
+@keyframes raysSpin { to { transform: rotate(360deg); } }
+.win-card .bird { position: absolute; color: #170e05; font-size: 17px; animation: birdFly 7s linear infinite; }
+@keyframes birdFly { from { transform: translate(-46px, 8px); } to { transform: translate(560px, -34px); } }
+.win-card .stars { animation: starsPop .8s cubic-bezier(.2,1.7,.4,1) .35s both; }
+@keyframes starsPop { from { opacity: 0; transform: scale(.4); letter-spacing: 2px; } to { opacity: 1; transform: scale(1); letter-spacing: 10px; } }
+
+/* deterministic screenshots: still every animation */
+body.shot *, body.shot *::before, body.shot *::after { animation: none !important; transition: none !important; }
